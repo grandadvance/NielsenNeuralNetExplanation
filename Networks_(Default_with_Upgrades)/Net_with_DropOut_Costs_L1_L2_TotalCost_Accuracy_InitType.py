@@ -70,14 +70,22 @@ class NN(object):
 
         
     def w_b_init(self, seed) -> None:
-        RNG = np.random.default_rng(seed = seed)
-        self.w = [
-                if self.init_type == "nielsen":
-                    (1/n_in**0.5)*RNG.standard_normal((n_out, n_in))
-                if self.init_type == "xavier":
-                    ((2/(n_in + n_out))**0.5)*RNG.standard_normal((n_out, n_in))
-                for n_in, n_out in zip(self.nn_structure[:-1], self.nn_structure[1:])
-            ]
+    RNG = np.random.default_rng(seed=seed)
+    self.w = []
+    
+    for n_in, n_out in zip(self.nn_structure[:-1], self.nn_structure[1:]):
+        scales = {
+            "standard": 1.0,                         # 1-я глава Нильсена: N(0, 1)
+            "nielsen":  1 / (n_in ** 0.5),           # 3-я глава Нильсена: N(0, 1/sqrt(n_in))
+            "xavier":   (2 / (n_in + n_out)) ** 0.5, # Xavier / Glorot (для Sigmoid/Tanh)
+            "he":       (2 / n_in) ** 0.5            # He / Kaiming (для ReLU)
+        }
+        
+        if self.init_type not in scales:
+            raise ValueError(f"Неизвестный тип инициализации: {self.init_type}")
+            
+        scale = scales[self.init_type]
+        self.w.append(scale * RNG.standard_normal((n_out, n_in)))
         self.b = [
                 RNG.standard_normal((n_out, 1))
                 for n_out in self.nn_structure[1:]
