@@ -31,16 +31,18 @@ class CrossEntropyCost(object):
 
     @staticmethod
     def CostFunc(z, a, y) -> float:
-        return -np.sum(np.nan_to_num(y*np.log(a) + (1-y)*np.log(1-a)))
+        a = np.clip(a, 1e-12, 1.0 - 1e-12)
+        return -np.sum(y * np.log(a) + (1 - y) * np.log(1 - a))
 
     @staticmethod
     def DeltaOut(z, a, y):
-        return a-y 
+        return a - y
 
 class LogLikelihoodCost(object):
 
     @staticmethod
     def CostFunc(z, a, y) -> float:
+        a = np.clip(a, 1e-12, 1.0 - 1e-12)
         return -np.sum(np.nan_to_num(y*np.log(a)))
 
     @staticmethod
@@ -70,26 +72,27 @@ class NN(object):
 
         
     def w_b_init(self, seed) -> None:
-    RNG = np.random.default_rng(seed=seed)
-    self.w = []
-    
-    for n_in, n_out in zip(self.nn_structure[:-1], self.nn_structure[1:]):
-        scales = {
-            "standard": 1.0,                         # 1-я глава Нильсена: N(0, 1)
-            "nielsen":  1 / (n_in ** 0.5),           # 3-я глава Нильсена: N(0, 1/sqrt(n_in))
-            "xavier":   (2 / (n_in + n_out)) ** 0.5, # Xavier / Glorot (для Sigmoid/Tanh)
-            "he":       (2 / n_in) ** 0.5            # He / Kaiming (для ReLU)
-        }
+        RNG = np.random.default_rng(seed=seed)
+        self.w = []
         
-        if self.init_type not in scales:
-            raise ValueError(f"Неизвестный тип инициализации: {self.init_type}")
+        for n_in, n_out in zip(self.nn_structure[:-1], self.nn_structure[1:]):
+            scales = {
+                "standard": 1.0,                         # 1-я глава Нильсена: N(0, 1)
+                "nielsen":  1 / (n_in ** 0.5),           # 3-я глава Нильсена: N(0, 1/sqrt(n_in))
+                "xavier":   (2 / (n_in + n_out)) ** 0.5, # Xavier / Glorot (для Sigmoid/Tanh)
+                "he":       (2 / n_in) ** 0.5            # He / Kaiming (для ReLU)
+            }
             
-        scale = scales[self.init_type]
-        self.w.append(scale * RNG.standard_normal((n_out, n_in)))
+            if self.init_type not in scales:
+                raise ValueError(f"Неизвестный тип инициализации: {self.init_type}")
+                
+            scale = scales[self.init_type]
+            self.w.append(scale * RNG.standard_normal((n_out, n_in)))
+
         self.b = [
-                RNG.standard_normal((n_out, 1))
-                for n_out in self.nn_structure[1:]
-            ]
+            RNG.standard_normal((n_out, 1))
+            for n_out in self.nn_structure[1:]
+        ]
     
     
     # Helper function for dropout: randomly returns 1 or 0
@@ -100,7 +103,7 @@ class NN(object):
 
     # Generate a binary column-vector mask for dropout
     def generate_mask(self, layer_num):
-        mask = np.array([self.bernoulli(self.dropout_p) for i in range(0, len(self.b[layer_num])])
+        mask = np.array([self.bernoulli(self.dropout_p) for i in range(0, len(self.b[layer_num]))])
         mask = mask.reshape(len(mask),1)
         return mask
 
@@ -126,41 +129,44 @@ class NN(object):
 
 
     # total_cost function with regularization
-    def total_cost(self, data, convert=False):
-        total = 0
+    def total_cost(self, data, convert=False, n_train=None):
+        if n_train is None:
+            n_train = len(data)
+
+        total = 0.0
         for x, y in data:
             a = self.feedforward(x)
             if convert:
-                y = np.eye(self.nn_structure[-1])[y].reshape(-1,1) # convert y to one hot, if we need
-            total = total + self.cost.CostFunc(None, a, y)
-        total = total/len(data)
+                y = np.eye(self.nn_structure[-1])[y].reshape(-1, 1)
+            total += self.cost.CostFunc(None, a, y)
+        total /= len(data)
 
         if self.regularization_type == "L2":
-            total = total + 0.5*(self.lmbda/len(data)) * sum(np.sum(w**2) for w in self.w)
-        if self.regularization_type == "L1":
-            total = total + (self.lmbda/len(data)) * sum(np.sum(np.abs(w)) for w in self.w)
+            total += 0.5 * (self.lmbda / n_train) * sum(np.sum(w**2) for w in self.w)
+        elif self.regularization_type == "L1":
+            total += (self.lmbda / n_train) * sum(np.sum(np.abs(w)) for w in self.w)
             
         return total
     
 
-    def SGD(self, training_data, epochs, mini_batch_len, eta, test_data = None):
+    def SGD(self, training_data, epochs, mini_batch_len, eta, test_data=None):
         n_total = len(training_data)
-        for epoch in range(0, epochs):
+        for epoch in range(epochs):
             random.shuffle(training_data)
 
-            for i in range(0,len(training_data)//mini_batch_len):
-                mini_batch = training_data[i*mini_batch_len: (i+1)*mini_batch_len]
+            for k in range(0, n_total, mini_batch_len):
+                mini_batch = training_data[k : k + mini_batch_len]
                 self.update_mini_batch(mini_batch, eta, n_total)
-
 
             if test_data:
                 accuracy = self.evaluate(test_data)
-                logging.info(f"For epoch {epoch} accuracy is {accuracy}")
-                logging.info(f"For epoch {epoch} total cost is {self.total_cost(test_data, True)}")
+                cost_val = self.total_cost(test_data, convert=True, n_train=n_total)
             else:
-                accuracy = self.evaluate(training_data, True)
-                logging.info(f"For epoch {epoch} accuracy is {accuracy}")
-                logging.info(f"For epoch {epoch} total cost is {self.total_cost(training_data)}")
+                accuracy = self.evaluate(training_data, convert=True)
+                cost_val = self.total_cost(training_data, convert=False, n_train=n_total)
+
+            logging.info(f"For epoch {epoch} accuracy is {accuracy}")
+            logging.info(f"For epoch {epoch} total cost is {cost_val}")
             
 
     def evaluate(self, data, convert=False):
@@ -185,24 +191,16 @@ class NN(object):
         nabla_C0_w, nabla_C0_b = [], []
         
         # Perform a forward pass to compute weighted inputs (z) and activations (a)
-        for i in range(0, len(self.w)):
-            z.append( self.w[i] @ a[i] + self.b[i] )
-            if self.cost == LogLikelihoodCost:
-                if i < len(self.w)-1:
-                    a.append( masks[i]*sigma(z[i]) )
-                else:
-                    a.append( SoftMax(z[i]) )
+        for i in range(len(self.w)):
+            z.append(self.w[i] @ a[i] + self.b[i])
+            if i < len(self.w) - 1:
+                a.append(masks[i] * sigma(z[i]))
             else:
-                if i < len(self.w)-1:
-                    a.append( masks[i]*sigma(z[i]) )
-                else:
-                    a.append( sigma(z[i]) )
-
+                a.append(SoftMax(z[i]) if self.cost == LogLikelihoodCost else sigma(z[i]))
 
         # Initialize gradient accumulators for weights and biases
-        for w, b in zip(self.w, self.b):
-            nabla_C0_w.append(np.zeros(w.shape))
-            nabla_C0_b.append(np.zeros(b.shape))
+        nabla_C0_w = [None] * len(self.w)
+        nabla_C0_b = [None] * len(self.b)
             
         # Compute the output layer error (only for the final layer)
         # delta_L = 2 * (a[-1] - y) * self.sigma_derivative(z[-1]) # BP1
@@ -249,13 +247,17 @@ class NN(object):
                 nabla_C0_b[j] += temp_nabla_C0_b[j]
 
         # Update weights and biases using the averaged gradients over the mini-batch
-        for j in range(0, len(self.w)):
+        for j in range(len(self.w)):
             if self.regularization_type == "L2":
-                self.w[j] = (1 - eta*self.lmbda/n_total)*self.w[j] - eta*nabla_C0_w[j]/n
-            if self.regularization_type == "L1":
-                self.w[j] = self.w[j] - (eta*self.lmbda/n_total)*np.sign(self.w[j]) - eta*nabla_C0_w[j]/n
+                self.w[j] = (1 - eta * self.lmbda / n_total) * self.w[j] - eta * nabla_C0_w[j] / n
+            elif self.regularization_type == "L1":
+                self.w[j] = self.w[j] - (eta * self.lmbda / n_total) * np.sign(self.w[j]) - eta * nabla_C0_w[j] / n
+            elif self.regularization_type is None:
+                self.w[j] = self.w[j] - eta * nabla_C0_w[j] / n
+            else:
+                raise ValueError(f"Неизвестный тип регуляризации: {self.regularization_type}")
 
-            self.b[j] = self.b[j] - eta*nabla_C0_b[j]/n
+            self.b[j] = self.b[j] - eta * nabla_C0_b[j] / n
 
     
     def print_matrix(self, data, name="Object"):
