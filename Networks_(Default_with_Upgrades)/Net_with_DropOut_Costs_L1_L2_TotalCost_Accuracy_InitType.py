@@ -149,8 +149,12 @@ class NN(object):
         return total
     
 
-    def SGD(self, training_data, epochs, mini_batch_len, eta, test_data=None):
+    def SGD(self, training_data, epochs, mini_batch_len, eta, test_data=None, validation_data = None):
         n_total = len(training_data)
+        best_accuracy = 0.0
+        epoch_counter = 0
+        best_w = None
+        best_b = None
         for epoch in range(epochs):
             random.shuffle(training_data)
 
@@ -158,17 +162,33 @@ class NN(object):
                 mini_batch = training_data[k : k + mini_batch_len]
                 self.update_mini_batch(mini_batch, eta, n_total)
 
+            if validation_data:
+                accuracy = self.evaluate(validation_data)
+                if accuracy > best_accuracy:
+                    best_accuracy = accuracy
+                    best_w = [w.copy() for w in self.w]
+                    best_b = [b.copy() for b in self.b]
+                    epoch_counter = 0
+                elif accuracy <= best_accuracy:
+                    epoch_counter+=1
+
+            if epoch_counter > 10:
+                break
+            
             if test_data:
                 accuracy = self.evaluate(test_data)
                 cost_val = self.total_cost(test_data, convert=True, n_train=n_total)
             else:
                 accuracy = self.evaluate(training_data, convert=True)
                 cost_val = self.total_cost(training_data, convert=False, n_train=n_total)
-
+                
             logging.info(f"For epoch {epoch} accuracy is {accuracy}")
             logging.info(f"For epoch {epoch} total cost is {cost_val}")
-            
 
+        if validation_data and best_w is not None: 
+            self.w = best_w
+            self.b = best_b
+        
     def evaluate(self, data, convert=False):
 
         trues_count = 0

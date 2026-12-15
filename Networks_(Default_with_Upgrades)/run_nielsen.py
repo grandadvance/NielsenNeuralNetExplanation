@@ -34,7 +34,7 @@ net.SGD(
     epochs=30,
     mini_batch_len=10,
     eta=0.5,
-    test_data=validation_data      # по книге на этапе экспериментов мониторим validation_data
+    validation_data=validation_data  # теперь передаём в свой родной параметр!
 )
 
 # 4. Контрольный замер на test_data после завершения обучения
