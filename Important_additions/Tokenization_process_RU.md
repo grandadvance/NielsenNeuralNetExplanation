@@ -66,9 +66,9 @@
 
 Когда мы умножаем матрицу весов $W_1$ на входной One-Hot столбец $x^{(k)}$ (размером $31 \times 1$), умножения на нули не выполняются — программа просто извлекает один **столбец** с номером `ID` из матрицы $W_1$:
 
-$$
-a^{(k)} = W_1 x^{(k)} = \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}
-$$
+```math
+a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}\)
+```
 
 * **Без BPE** (матрица $W_1$ размера $10 \times 28$): делаем **7 выборок** столбцов высотой $10$.
 * **С BPE** (матрица $W_1$ размера $10 \times 31$): делаем **5 выборок** столбцов высотой $10$.
@@ -86,17 +86,17 @@ $$
 
 **Без BPE (прогоняем $7$ столбцов через матрицу $W_2$):**
 
-$$
-Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}
-$$
+```math
+\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}\)
+```
 
 **Объём вычислений:** $8 \times 10 \times 7 = 560$ умножений.
 
 **С BPE (прогоняем $5$ столбцов через ту же матрицу $W_2$):**
 
-$$
-Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}
-$$
+```math
+\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}\)
+```
 
 **Объём вычислений:** $8 \times 10 \times 5 = 400$ умножений.
 
