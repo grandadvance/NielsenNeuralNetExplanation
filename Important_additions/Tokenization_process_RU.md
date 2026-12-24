@@ -87,7 +87,7 @@ a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w
 **Без BPE (прогоняем $7$ столбцов через матрицу $W_2$):**
 
 ```math
-\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}\)
+Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}
 ```
 
 **Объём вычислений:** $8 \times 10 \times 7 = 560$ умножений.
@@ -95,7 +95,7 @@ a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w
 **С BPE (прогоняем $5$ столбцов через ту же матрицу $W_2$):**
 
 ```math
-\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}\)
+Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}
 ```
 
 **Объём вычислений:** $8 \times 10 \times 5 = 400$ умножений.
