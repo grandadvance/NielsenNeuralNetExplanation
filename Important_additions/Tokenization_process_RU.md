@@ -67,7 +67,7 @@
 Когда мы умножаем матрицу весов $W_1$ на входной One-Hot столбец $x^{(k)}$ (размером $31 \times 1$), умножения на нули не выполняются — программа просто извлекает один **столбец** с номером `ID` из матрицы $W_1$:
 
 ```math
-a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}\)
+a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}
 ```
 
 * **Без BPE** (матрица $W_1$ размера $10 \times 28$): делаем **7 выборок** столбцов высотой $10$.
