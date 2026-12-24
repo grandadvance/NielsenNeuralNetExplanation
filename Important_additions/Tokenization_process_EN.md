@@ -69,7 +69,7 @@ The tokenization process and the first layer (embeddings) work in two sequential
 When we multiply the weight matrix $W_1$ by an input One-Hot column vector $x^{(k)}$ (shape $31 \times 1$), we don't actually multiply by zeros—the runtime simply performs a lookup, grabbing the single **column** at index `ID` from $W_1$:
 
 ```math
-a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}\)
+a^{(k)} = W_1 x^{(k)} \(= \begin{pmatrix} w_{0,0} & \dots & w_{0,28} & \dots & w_{0,30} \\ \vdots & \ddots & \vdots & \ddots & \vdots \\ w_{9,0} & \dots & w_{9,28} & \dots & w_{9,30} \end{pmatrix}_{10 \times 31} \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} = \begin{pmatrix} w_{0,28} \\ \vdots \\ w_{9,28} \end{pmatrix}_{10 \times 1}
 ```
 
 * **Without BPE** (matrix $W_1$ of shape $10 \times 28$): We perform **7 column lookups** of height $10$, because the test string `"abaEYbb"` is split character-by-character into $7$ individual tokens (`'a'`, `'b'`, `'a'`, `'E'`, `'Y'`, `'b'`, `'b'`), and each needs its own embedding column.
@@ -89,7 +89,7 @@ At the output of the first layer, we get dense column vectors $a^{(k)}$ of shape
 * The output is a dense column vector $a^{(1)}$ of height $10$, populated with real-valued weights (pulled directly from column 28 of $W_1$):
 
 ```math
-\(x^{(1)} = \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} \xrightarrow{\quad W_1 \ (10 \times 31) \quad} a^{(1)} = \begin{pmatrix} 0.15 \\ -0.42 \\ 0.88 \\ 0.03 \\ -0.19 \\ 0.64 \\ -0.71 \\ 0.27 \\ 0.51 \\ -0.08 \end{pmatrix}_{10 \times 1}\)
+x^{(1)} = \begin{pmatrix} 0 \\ \vdots \\ 1 \\ \vdots \\ 0 \end{pmatrix}_{31 \times 1} \xrightarrow{\quad W_1 \ (10 \times 31) \quad} a^{(1)} = \begin{pmatrix} 0.15 \\ -0.42 \\ 0.88 \\ 0.03 \\ -0.19 \\ 0.64 \\ -0.71 \\ 0.27 \\ 0.51 \\ -0.08 \end{pmatrix}_{10 \times 1}
 ```
 
 Stacking these dense column vectors horizontally for every token in the sequence gives us the input matrix $H_0$ for the next layer:
@@ -102,7 +102,7 @@ Suppose the next hidden layer has $m = 8$ neurons and a dense weight matrix $W_2
 **Without BPE (passing $7$ columns—remember, our test string has 7 characters!—through $W_2$):**
 
 ```math
-\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}\)
+Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} & a_{0}^{(6)} & a_{0}^{(7)} \\ \vdots & \vdots & \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} & a_{9}^{(6)} & a_{9}^{(7)} \end{pmatrix}}_{H_0^{(base)} \quad (10 \times 7)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(7)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(7)} \end{pmatrix}}_{Z_2 \quad (8 \times 7)}
 ```
 
 **Compute cost:** $8 \times 10 \times 7 = 560$ multiplications.
@@ -110,7 +110,7 @@ Suppose the next hidden layer has $m = 8$ neurons and a dense weight matrix $W_2
 **With BPE (passing $5$ columns through the exact same matrix $W_2$):**
 
 ```math
-\(Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}\)
+Z_2 = \underbrace{\begin{pmatrix} w_{0,0} & \dots & w_{0,9} \\ \vdots & \ddots & \vdots \\ w_{7,0} & \dots & w_{7,9} \end{pmatrix}}_{W_2 \quad (8 \times 10)} \cdot \underbrace{\begin{pmatrix} a_{0}^{(1)} & a_{0}^{(2)} & a_{0}^{(3)} & a_{0}^{(4)} & a_{0}^{(5)} \\ \vdots & \vdots & \vdots & \vdots & \vdots \\ a_{9}^{(1)} & a_{9}^{(2)} & a_{9}^{(3)} & a_{9}^{(4)} & a_{9}^{(5)} \end{pmatrix}}_{H_0^{(bpe)} \quad (10 \times 5)} = \underbrace{\begin{pmatrix} z_{0}^{(1)} & \dots & z_{0}^{(5)} \\ \vdots & \ddots & \vdots \\ z_{7}^{(1)} & \dots & z_{7}^{(5)} \end{pmatrix}}_{Z_2 \quad (8 \times 5)}
 ```
 
 **Compute cost:** $8 \times 10 \times 5 = 400$ multiplications.
