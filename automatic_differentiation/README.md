@@ -63,6 +63,36 @@ class Value:
         return self * Value(-1.0)
 
 ```
+Перед тем как мы продолжим сначала вспомним как класс в памяти хранит данные и далее работает ними на примере метода add. Допустим мы описали класс
+
+``` python
+import torch as th
+
+class Segment():
+    def __init__(address, data):
+        address.tensor = th.zeros(data, dtype = th.long)
+        
+    def __add__(left_address, right_address):
+        len_1 = len(left_address.tensor)
+        len_2 = len(right_address.tensor)
+        return Segment(len_1 + len_2)
+
+##########################################################
+        
+s1 = Segment(10)
+s2 = Segment(15)
+s3 = Segment(20)
+s4 = Segment(20)
+
+S = s1+s2+s3+s4
+
+print(len(S.tensor))
+
+
+```
+
+Смотрите, как происходит работа с памятью, вытаскивание данных оттуда и переход к следующим ячейкам:
+
 
 * Теперь поэтапно, по шагам, пройдёмся по прямому проходу.
 
